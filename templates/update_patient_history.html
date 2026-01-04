@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Update Patient History{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Update Patient History</h4>
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Back</a>
+  </div>
+
+  <div class="card p-3 mb-3">
+    <p>
+      <strong>Patient:</strong> {{ patient.name if patient else 'Unknown' }} &nbsp; | &nbsp;
+      <strong>Doctor:</strong> {{ doctor.name if doctor else 'Unknown' }} &nbsp; | &nbsp;
+      <strong>Date:</strong> {{ appointment.date.strftime('%Y-%m-%d') }}
+    </p>
+
+    <form method="POST">
+      <div class="row mb-2">
+        <div class="col-md-6">
+          <label class="form-label">Visit Type</label>
+          <input class="form-control" name="visit_type" placeholder="In-person / Online">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Tests Done</label>
+          <input class="form-control" name="tests_done" placeholder="ECG, Blood Test">
+        </div>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Diagnosis</label>
+        <textarea class="form-control" name="diagnosis" rows="2" required></textarea>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Prescription</label>
+        <textarea class="form-control" name="prescription" rows="2"></textarea>
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Medicines (comma separated)</label>
+        <input class="form-control" name="medicines" placeholder="Medicine1, Medicine2">
+      </div>
+
+      <div class="mb-2">
+        <label class="form-label">Notes</label>
+        <textarea class="form-control" name="notes" rows="2"></textarea>
+      </div>
+
+      <button class="btn btn-success">Save & Mark Completed</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

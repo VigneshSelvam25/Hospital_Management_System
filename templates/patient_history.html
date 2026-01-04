@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <h4>Patient History - {{ patient.name }}</h4>
+
+    {% if user_role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+    {% elif user_role == 'doctor' %}
+      <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+    {% elif user_role == 'patient' %}
+      <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+    {% else %}
+      <a href="{{ url_for('chosse_role') }}" class="btn btn-outline-secondary">Back</a>
+    {% endif %}
+  </div>
+
+  <div class="card my-3">
+    <div class="card-body">
+      <p><strong>Patient:</strong> {{ patient.name }}</p>
+      <p><strong>Age:</strong> {{ patient.age }}</p>
+    </div>
+  </div>
+
+  {% if appointments %}
+
+  <div style="max-height: 450px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 5px;">
+
+    <table class="table table-sm table-bordered mb-0">
+      <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+        <tr>
+          <th>Visit No.</th>
+          <th>Date</th>
+          <th>Doctor</th>
+          <th>Type</th>
+          <th>Diagnosis</th>
+          <th>Prescription</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for appt in appointments %}
+          {% set visit_no = loop.index %}
+
+          {% if appt.treatments %}
+            {% for treat in appt.treatments %}
+              <tr>
+                <td>{{ visit_no }}</td>
+                <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ appt.doctor.name }}</td>
+                <td>{{ appt.status }}</td>
+                <td>{{ treat.diagnosis or '-' }}</td>
+                <td>{{ treat.prescription or '-' }}</td>
+                <td>{{ treat.notes or '-' }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <!-- FIXED – always 7 columns -->
+            <tr>
+              <td>{{ visit_no }}</td>
+              <td>{{ appt.date.strftime('%Y-%m-%d') }}</td>
+              <td>{{ appt.doctor.name }}</td>
+              <td>{{ appt.status }}</td>
+              <td>No treatment recorded</td>
+              <td>-</td>
+              <td>-</td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+  {% else %}
+    <p class="text-muted">No appointment history for this patient.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - VN Hospital{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between mb-3">
+    <h3>Admin Dashboard</h3>
+    <div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Logout</a>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <form class="row g-2 mb-3" method="GET" action="{{ url_for('admin_dashboard') }}">
+    <div class="col-auto">
+      <input type="text" name="q" class="form-control" placeholder="search doctor, patient, department...">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary">Search</button>
+    </div>
+  </form>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <!-- Registered Doctors -->
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Registered Doctors</strong>
+          <a href="{{ url_for('register', role='doctor', source='admin') }}" class="btn btn-sm btn-success">Create</a>
+        </div>
+        <div class="card-body scrollable-table">
+          {% if doctors %}
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Experience</th>
+                <th>Department</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in doctors %}
+              <tr>
+                <td>{{ d.name }}</td>
+                <td>{{ d.specialization or '-' }}</td>
+                <td>{{ d.experience or 0 }}</td>
+                <td>{{ d.department.name if d.department else '-' }}</td>
+                <td class="action-buttons">
+                  <a href="{{ url_for('edit_doctor', doc_id=d.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                  <form method="POST" action="{{ url_for('delete_doctor', doc_id=d.id) }}" style="display:inline" onsubmit="return confirm('Delete this doctor?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('toggle_blacklist', doc_id=d.id) }}" style="display:inline">
+                    <button class="btn btn-sm btn-outline-secondary">{{ 'Unblacklist' if d.blacklisted else 'Blacklist' }}</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+            <p class="text-muted">No doctors registered yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Registered Patients -->
+      <div class="card mb-3">
+        <div class="card-header"><strong>Registered Patients</strong></div>
+        <div class="card-body scrollable-table">
+          {% if patients %}
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in patients %}
+              <tr>
+                <td>{{ p.name }}</td>
+                <td>{{ p.username }}</td>
+                <td>{{ p.age or '-' }}</td>
+                <td>{{ p.gender or '-' }}</td>
+                <td class="action-buttons">
+                  <form method="POST" action="{{ url_for('delete_patient', patient_id=p.id) }}" style="display:inline" onsubmit="return confirm('Delete this patient?');">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                  <a class="btn btn-sm btn-info" href="{{ url_for('view_patient_history', patient_id=p.id) }}">View History</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+            <p class="text-muted">No patients registered yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-6">
+      <!-- Upcoming Appointments -->
+      <div class="card mb-3">
+        <div class="card-header"><strong>Upcoming Appointments</strong></div>
+        <div class="card-body scrollable-table">
+          {% if upcoming %}
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in upcoming %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ a.patient.name }}</td>
+                <td>{{ a.doctor.name }}</td>
+                <td>{{ a.doctor.department.name if a.doctor.department else a.doctor.specialization }}</td>
+                <td>{{ a.date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ a.time.strftime('%H:%M') }}</td>
+                <td class="action-buttons">
+                  <a class="btn btn-sm btn-primary" href="{{ url_for('view_patient_history', patient_id=a.patient.id) }}">View</a>
+                  <form method="POST" action="{{ url_for('change_appointment_status', appt_id=a.id) }}" style="display:inline">
+                    <input type="hidden" name="status" value="Completed">
+                    <button class="btn btn-sm btn-success">Mark Completed</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+            <p class="text-muted">No upcoming appointments.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

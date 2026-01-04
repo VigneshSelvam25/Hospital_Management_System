@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Hi {{ patient.name }}</h3>
+    <div>
+      <a href="{{ url_for('view_patient_history', patient_id=patient.id) }}" class="btn btn-outline-primary">History</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Logout</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- LEFT SIDE -->
+    <div class="col-lg-7">
+
+      <!-- DEPARTMENTS (SCROLLABLE) -->
+      <div class="card mb-4">
+        <div class="card-header"><strong>Departments</strong></div>
+        <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+          {% if departments %}
+            <ul class="list-group">
+              {% for d in departments %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ d.name }}</strong>
+                    
+                  </div>
+                  <a href="{{ url_for('department_details', dept_id=d.id) }}" class="btn btn-sm btn-primary">View details</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted">No departments available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- UPCOMING APPOINTMENTS (SCROLLABLE + STICKY HEADER) -->
+      <div class="card mb-4">
+        <div class="card-header"><strong>Upcoming Appointments</strong></div>
+        <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+          {% if upcoming %}
+            <table class="table table-sm table-bordered mb-0">
+              <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+                <tr>
+                  <th>#</th>
+                  <th>Doctor</th>
+                  <th>Dept</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for a in upcoming %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ a.doctor.name }}</td>
+                  <td>{{ a.doctor.department.name if a.doctor.department else a.doctor.specialization }}</td>
+                  <td>{{ a.date.strftime('%Y-%m-%d') }}</td>
+                  <td>{{ a.time.strftime('%H:%M') }}</td>
+                  <td>
+                    <form method="POST" action="{{ url_for('cancel_appointment', appt_id=a.id) }}" style="display:inline">
+                      <button class="btn btn-sm btn-danger">Cancel</button>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="text-muted">No upcoming appointments.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="col-lg-5">
+
+      <div class="card mb-4">
+        <div class="card-header"><strong>Quick Actions</strong></div>
+        <div class="card-body">
+          <a class="btn btn-primary w-100 mb-2" href="{{ url_for('patient_dashboard') }}">Refresh</a>
+          <a class="btn btn-outline-secondary w-100" href="{{ url_for('view_patient_history', patient_id=patient.id) }}">View Full History</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><strong>Help / Info</strong></div>
+        <div class="card-body">
+          <p class="mb-0">
+            To book an appointment: choose a department → view doctors → check availability → book slot.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

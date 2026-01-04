@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ role|capitalize }} Login - HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="height:80vh;">
+
+    <div class="card shadow-lg p-4" style="width: 25rem;">
+        <h3 class="text-center mb-3">{{ role|capitalize }} Login</h3>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+
+        <hr>
+
+        <!-- Register link for new users -->
+        {% if role in ['doctor', 'patient'] %}
+        <p class="text-center mt-2">
+            New {{ role }}? 
+            <a href="{{ url_for('register', role=role) }}">Register here</a>
+        </p>
+        {% endif %}
+
+        <!-- Back link -->
+        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary w-100 mt-2">Back to Choose Role</a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Welcome Dr. {{ doctor.name }}</h3>
+    <div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Logout</a>
+    </div>
+  </div>
+
+  {% if doctor.blacklisted %}
+    <div class="alert alert-danger">
+      <strong>Account suspended:</strong> Your account has been blacklisted. All actions are disabled. Contact admin for more details.
+    </div>
+  {% endif %}
+
+  <!-- Upcoming Appointments -->
+  <div class="card mb-4">
+    <div class="card-header"><strong>Upcoming Appointments</strong></div>
+
+    <!-- SCROLLABLE BODY -->
+    <div class="card-body" style="max-height: 250px; overflow-y: auto;">
+      {% if upcoming %}
+      <table class="table table-sm table-bordered mb-0">
+        <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+          <tr>
+            <th>#</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>History</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        {% for a in upcoming %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ a.patient.name }}</td>
+            <td>{{ a.date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ a.time.strftime('%H:%M') }}</td>
+            <td>
+              <a class="btn btn-sm btn-info" href="{{ url_for('view_patient_history', patient_id=a.patient.id) }}">View</a>
+            </td>
+            <td>
+              {% if doctor.blacklisted %}
+                <!-- disabled buttons when blacklisted -->
+                <button class="btn btn-sm btn-primary" disabled>Update</button>
+
+                <button class="btn btn-sm btn-success" disabled>Mark Completed</button>
+
+                <button class="btn btn-sm btn-danger" disabled>Cancel</button>
+              {% else %}
+                <a class="btn btn-sm btn-primary" href="{{ url_for('update_patient_history', appointment_id=a.id) }}">Update</a>
+
+                <form method="POST" action="{{ url_for('mark_complete', appt_id=a.id) }}" style="display:inline">
+                  <button class="btn btn-sm btn-success">Mark Completed</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('cancel_appointment', appt_id=a.id) }}" style="display:inline">
+                  <button class="btn btn-sm btn-danger">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      {% else %}
+        <p class="text-muted">No upcoming appointments.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Assigned Patients -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Assigned Patients</strong>
+      {% if doctor.blacklisted %}
+        <button class="btn btn-sm btn-secondary" disabled>Provide Availability</button>
+      {% else %}
+        <a href="#availability" class="btn btn-sm btn-secondary">Provide Availability</a>
+      {% endif %}
+    </div>
+
+    <!-- SCROLLABLE PATIENT LIST -->
+    <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+      {% if assigned_patients %}
+      <ul class="list-group mb-0">
+        {% for p in assigned_patients %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ p.name }}
+            {% if doctor.blacklisted %}
+              <button class="btn btn-sm btn-outline-primary" disabled>View</button>
+            {% else %}
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('view_patient_history', patient_id=p.id) }}">View</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="text-muted">No assigned patients yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Availability (next 7 days) -->
+  <div class="card mb-4" id="availability">
+    <div class="card-header"><strong>Doctor's Availability (Next 7 days)</strong></div>
+    <div class="card-body">
+      {% if doctor.blacklisted %}
+        <!-- disable the availability form entirely for blacklisted doctors -->
+        <form onsubmit="return false;">
+          <table class="table table-bordered text-center">
+            <thead>
+              <tr><th>Date</th><th>Morning</th><th>Evening</th></tr>
+            </thead>
+            <tbody>
+            {% for day in next_7_days %}
+              {% set entry = availability_map.get(day) %}
+              <tr>
+                <td>{{ day.strftime('%Y-%m-%d') }}</td>
+
+                <td class="{{ 'slot-yes' if entry and entry.morning_slot else 'slot-no' }}">
+                  <input type="checkbox" disabled {% if entry and entry.morning_slot %}checked{% endif %}>
+                </td>
+
+                <td class="{{ 'slot-yes' if entry and entry.evening_slot else 'slot-no' }}">
+                  <input type="checkbox" disabled {% if entry and entry.evening_slot %}checked{% endif %}>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+
+          <button class="btn btn-success" disabled>Save Availability</button>
+        </form>
+      {% else %}
+        <form method="POST" action="{{ url_for('update_availability') }}">
+          <table class="table table-bordered text-center">
+            <thead>
+              <tr><th>Date</th><th>Morning</th><th>Evening</th></tr>
+            </thead>
+            <tbody>
+            {% for day in next_7_days %}
+              {% set entry = availability_map.get(day) %}
+              <tr>
+                <td>{{ day.strftime('%Y-%m-%d') }}</td>
+
+                <td class="{{ 'slot-yes' if entry and entry.morning_slot else 'slot-no' }}">
+                  <input type="checkbox" name="avail_{{ day.strftime('%Y-%m-%d') }}_morning"
+                         {% if entry and entry.morning_slot %}checked{% endif %}>
+                </td>
+
+                <td class="{{ 'slot-yes' if entry and entry.evening_slot else 'slot-no' }}">
+                  <input type="checkbox" name="avail_{{ day.strftime('%Y-%m-%d') }}_evening"
+                         {% if entry and entry.evening_slot %}checked{% endif %}>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+
+          <button class="btn btn-success">Save Availability</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

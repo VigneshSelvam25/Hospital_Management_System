@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Availability - {{ doctor.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <h3>Doctor: {{ doctor.name }}</h3>
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary">Back</a>
+  </div>
+
+  <div class="card my-3">
+    <div class="card-body">
+      <p><strong>Specialization:</strong> {{ doctor.specialization or '-' }}</p>
+      <p><strong>Experience:</strong> {{ doctor.experience or 0 }} years</p>
+      <p><strong>Department:</strong> {{ doctor.department.name if doctor.department else '-' }}</p>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header"><strong>Doctor's Availability (Next 7 days)</strong></div>
+    <div class="card-body">
+      <table class="table table-bordered text-center">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Morning (09:00)</th>
+            <th>Evening (16:00)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for day in next_7_days %}
+            {% set entry = availability_map.get(day) %}
+            <tr>
+              <td>{{ day.strftime('%Y-%m-%d') }}</td>
+              <td>
+                {% if entry and entry.morning_slot %}
+                  <span class="slot-available">Available</span>
+                {% else %}
+                  <span class="slot-unavailable">Unavailable</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if entry and entry.evening_slot %}
+                  <span class="slot-available">Available</span>
+                {% else %}
+                  <span class="slot-unavailable">Unavailable</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if entry and (entry.morning_slot or entry.evening_slot) and session.get('role') == 'patient' %}
+                  <form method="POST" style="display:inline">
+                    <input type="hidden" name="date" value="{{ day.strftime('%Y-%m-%d') }}">
+                    {% if entry.morning_slot %}
+                      <button name="slot" value="morning" class="btn btn-sm btn-primary">Book Morning</button>
+                    {% endif %}
+                    {% if entry.evening_slot %}
+                      <button name="slot" value="evening" class="btn btn-sm btn-primary">Book Evening</button>
+                    {% endif %}
+                  </form>
+                {% else %}
+                  <small class="text-muted">NOT AVAILABLE</small>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

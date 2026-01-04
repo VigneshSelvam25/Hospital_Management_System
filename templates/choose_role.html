@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Choose Role - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="height:80vh;">
+    <div class="card shadow-lg p-4 text-center" style="width: 25rem;">
+        <h3 class="mb-4">Login As</h3>
+        <a href="{{ url_for('login', role='admin') }}" class="btn btn-danger w-100 mb-3">Admin</a>
+        <a href="{{ url_for('login', role='doctor') }}" class="btn btn-primary w-100 mb-3">Doctor</a>
+        <a href="{{ url_for('login', role='patient') }}" class="btn btn-success w-100 mb-3">Patient</a>
+    </div>
+</div>
+{% endblock %}

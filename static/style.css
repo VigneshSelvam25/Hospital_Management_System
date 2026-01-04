@@ -1,0 +1,89 @@
+/* -----------------------------
+   GLOBAL DASHBOARD STYLES
+------------------------------ */
+
+/* Prevent action buttons from wrapping */
+.action-buttons {
+    white-space: nowrap;
+}
+
+/* Scrollable table wrapper */
+.scrollable-table {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Sticky table header */
+.scrollable-table table thead th,
+.sticky-header {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa;
+    z-index: 1;
+}
+
+/* Smooth table scrolling */
+.card-body.scrollable-table {
+    padding: 0 !important;
+}
+
+/* Buttons */
+.btn-sm {
+    white-space: nowrap;
+}
+
+/* -----------------------------
+   DOCTOR AVAILABILITY
+------------------------------ */
+
+.slot-available {
+    background: #d4edda;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.slot-unavailable {
+    background: #f8d7da;
+    padding: 6px;
+    border-radius: 6px;
+    color: #6c757d;
+}
+
+/* Doctor dashboard table slots */
+.slot-yes {
+    background: #d4edda;
+}
+
+.slot-no {
+    background: #f8d7da;
+}
+
+/* -----------------------------
+   DOCTOR DASHBOARD SCROLL AREAS
+------------------------------ */
+
+.scroll-small {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.scroll-mini {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+/* Sticky header for doctor dashboard table */
+.table-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f8f9fa;
+}
+
+/* -----------------------------
+   GENERAL HELPERS
+------------------------------ */
+
+.no-wrap {
+    white-space: nowrap;
+}

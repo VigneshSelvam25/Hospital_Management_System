@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Doctor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h4>Edit Doctor</h4>
+  <form method="POST">
+    <div class="mb-2">
+      <label class="form-label">Full Name</label>
+      <input name="name" class="form-control" value="{{ doc.name }}" required>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Specialization</label>
+      <input name="specialization" class="form-control" value="{{ doc.specialization }}">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">-- select --</option>
+        {% for d in departments %}
+          <option value="{{ d.name }}" {% if doc.department and doc.department.name==d.name %}selected{% endif %}>
+            {{ d.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Experience (years)</label>
+      <input name="experience" type="number" class="form-control" value="{{ doc.experience or 0 }}">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label">Availability</label>
+      <input name="availability" class="form-control" value="{{ doc.availability }}">
+    </div>
+
+    <button class="btn btn-primary">Save</button>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back</a>
+  </form>
+</div>
+{% endblock %}
